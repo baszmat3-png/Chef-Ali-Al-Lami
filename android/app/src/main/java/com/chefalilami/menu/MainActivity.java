@@ -18,6 +18,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -38,7 +39,8 @@ public class MainActivity extends AppCompatActivity {
     private Button retry;
     private ProgressBar bar;
     private String host;
-    private boolean failed = false, loadedOnce = false;
+    private boolean failed = false, loadedOnce = false, appReady = false;
+    private int wakeTries = 0;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -64,16 +66,27 @@ public class MainActivity extends AppCompatActivity {
         overlay.setGravity(Gravity.CENTER);
         overlay.setBackgroundColor(BG);
         overlay.setPadding(48, 48, 48, 48);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.splash_logo);
+        logo.setAdjustViewBounds(true);
+        overlay.addView(logo, new LinearLayout.LayoutParams(560, 560));
         overlayMsg = new TextView(this);
         overlayMsg.setTextColor(Color.WHITE);
         overlayMsg.setTextSize(18);
         overlayMsg.setGravity(Gravity.CENTER);
-        overlayMsg.setText("جارٍ التحميل…");
-        overlay.addView(overlayMsg);
+        overlayMsg.setText("جاري الاتصال…");
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-2, -2);
+        mp.topMargin = 24;
+        overlay.addView(overlayMsg, mp);
+        ProgressBar spin = new ProgressBar(this);
+        spin.getIndeterminateDrawable().setColorFilter(GOLD, android.graphics.PorterDuff.Mode.SRC_IN);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(88, 88);
+        sp.topMargin = 24;
+        overlay.addView(spin, sp);
         retry = new Button(this);
         retry.setText("إعادة المحاولة");
         retry.setVisibility(View.GONE);
-        retry.setOnClickListener(v -> load());
+        retry.setOnClickListener(v -> { wakeTries = 0; retry.setVisibility(View.GONE); overlayMsg.setText("جاري الاتصال…"); load(); });
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-2, -2);
         rp.topMargin = 32;
         overlay.addView(retry, rp);
@@ -102,7 +115,18 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) { failed = false; bar.setVisibility(View.VISIBLE); }
             @Override public void onPageFinished(WebView v, String url) {
                 bar.setVisibility(View.GONE);
-                if (!failed) { loadedOnce = true; overlay.setVisibility(View.GONE); }
+                if (failed) return;
+                if (appReady) { overlay.setVisibility(View.GONE); return; }
+                // الصفحة الأولى: قد تكون شاشة «Service waking up» من Render (الخدمة نائمة) — نُبقي شاشة الاتصال ونعيد المحاولة حتى يظهر المنيو
+                v.evaluateJavascript("!!document.querySelector('meta[name=chef-app]')", r -> {
+                    if ("true".equals(r)) { appReady = true; loadedOnce = true; overlay.setVisibility(View.GONE); }
+                    else {
+                        overlayMsg.setText("جاري الاتصال…");
+                        overlay.setVisibility(View.VISIBLE);
+                        if (wakeTries++ < 60) v.postDelayed(() -> { if (!appReady) v.loadUrl(BuildConfig.START_URL); }, 3000);
+                        else { overlayMsg.setText("تعذر الاتصال بالخادم\nأعد المحاولة بعد قليل"); retry.setVisibility(View.VISIBLE); }
+                    }
+                });
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) {
@@ -142,7 +166,7 @@ public class MainActivity extends AppCompatActivity {
     private void load() {
         failed = false;
         retry.setVisibility(View.GONE);
-        if (!loadedOnce) { overlayMsg.setText("جارٍ التحميل…"); overlay.setVisibility(View.VISIBLE); }
+        if (!loadedOnce) { overlayMsg.setText("جاري الاتصال…"); overlay.setVisibility(View.VISIBLE); }
         web.loadUrl(BuildConfig.START_URL);
     }
 
