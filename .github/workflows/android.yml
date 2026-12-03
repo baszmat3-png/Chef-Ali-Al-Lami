@@ -90,5 +90,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="apk-${{ github.run_number }}"
-          FILES=$(ls out/*.apk out/*unsigned.aab 2>/dev/null)
+          FILES=$(ls out/*.apk out/*.aab 2>/dev/null || true)
           gh release create "$TAG" $FILES --repo "${{ github.repository }}" --title "APK #${{ github.run_number }}" --notes "نسخة التطبيق رقم ${{ github.run_number }}" --prerelease
