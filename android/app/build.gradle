@@ -21,9 +21,9 @@ android {
             def ks = System.getenv("KEYSTORE_FILE")
             if (ks) {
                 storeFile file(ks)
-                storePassword System.getenv("KEYSTORE_PASSWORD")
-                keyAlias System.getenv("KEY_ALIAS")
-                keyPassword System.getenv("KEY_PASSWORD")
+                storePassword (System.getenv("KEYSTORE_PASSWORD") ?: "").trim()
+                keyAlias (System.getenv("KEY_ALIAS") ?: "").trim()
+                keyPassword (System.getenv("KEYSTORE_PASSWORD") ?: "").trim()  // PKCS12: كلمة المفتاح = كلمة الملف
             }
         }
     }
