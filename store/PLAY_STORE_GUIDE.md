@@ -21,7 +21,7 @@
 
 ## 1) الخطوات بالترتيب
 1. **Render ← Environment**: أضف المتغير `CONTACT_EMAIL` ببريدك العام للتواصل (يظهر في صفحة الخصوصية)، ثم تأكد أن الرابط يعمل:  
-   `https://chef-ali-al-lami.onrender.com/privacy`
+   `https://chef-ali-al-lami-af6s.onrender.com/privacy`
 2. **GitHub ← المستودع ← Settings ← Secrets and variables ← Actions ← New repository secret**، أضف 4 أسرار (قيمها في `signing-secrets.txt`، وقيمة `KEYSTORE_BASE64` هي محتوى `upload.jks.b64` كاملاً):  
    `KEYSTORE_BASE64` · `KEYSTORE_PASSWORD` · `KEY_ALIAS` · `KEY_PASSWORD`
 3. **GitHub ← تبويب Actions ← Build Android (APK + AAB) ← Run workflow**. بعد دقائق افتح التشغيل واحمّل الملف المضغوط `chef-ali-menu-android` من قسم Artifacts، وفيه:  
@@ -33,7 +33,7 @@
    - الحسابات الشخصية الجديدة تتطلب **اختباراً مغلقاً بـ 12 مختبراً لمدة 14 يوماً** قبل طلب الإنتاج (شرط من Google للحسابات الشخصية الجديدة؛ راجع Play Console لأي تحديث للشرط).
 5. عند كل تحديث للتطبيق شغّل الـ workflow من جديد: رقم النسخة (versionCode) يزيد تلقائياً. أما تعديلات المنيو والأصناف فتظهر فوراً داخل التطبيق دون تحديث.
 
-> بديل بدون كود: موقع **pwabuilder.com** يحوّل `https://chef-ali-al-lami.onrender.com` إلى حزمة Android جاهزة للمتجر (الموقع الآن PWA كامل: manifest + أيقونات + service worker).
+> بديل بدون كود: موقع **pwabuilder.com** يحوّل `https://chef-ali-al-lami-af6s.onrender.com` إلى حزمة Android جاهزة للمتجر (الموقع الآن PWA كامل: manifest + أيقونات + service worker).
 
 ## 2) بيانات صفحة المتجر
 - **الاسم** (30 حرفاً): `الشيف علي اللامي`
@@ -55,9 +55,9 @@
 لا يتطلب التطبيق إنشاء حساب.
 ```
 - **الفئة**: Food & Drink (طعام ومشروبات) · **التصنيف**: تطبيق · **مجاني**
-- **بريد التواصل**: بريدك العام · **الموقع**: `https://chef-ali-al-lami.onrender.com`
-- **رابط سياسة الخصوصية**: `https://chef-ali-al-lami.onrender.com/privacy`
-- **رابط/طريقة حذف البيانات** (قسم Data safety): `https://chef-ali-al-lami.onrender.com/privacy#delete`
+- **بريد التواصل**: بريدك العام · **الموقع**: `https://chef-ali-al-lami-af6s.onrender.com`
+- **رابط سياسة الخصوصية**: `https://chef-ali-al-lami-af6s.onrender.com/privacy`
+- **رابط/طريقة حذف البيانات** (قسم Data safety): `https://chef-ali-al-lami-af6s.onrender.com/privacy#delete`
 
 ## 3) App content (محتوى التطبيق)
 - **Ads (إعلانات)**: لا يحتوي على إعلانات.
