@@ -2,6 +2,7 @@ const express = require('express'), fs = require('fs'), path = require('path'), 
 const open = require('./store');
 const app = express();
 app.set('trust proxy', 1);
+app.get('/healthz', (req, res) => res.set('Cache-Control', 'no-store').json({ ok: true }));
 
 const PASS = process.env.ADMIN_PASSWORD || 'admin123';
 const OWNER = String(process.env.ADMIN_EMAIL || 'admin').trim().toLowerCase();
