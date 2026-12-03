@@ -20,10 +20,10 @@ android {
         release {
             def ks = System.getenv("KEYSTORE_FILE")
             if (ks) {
-                storeFile file(ks)
-                storePassword (System.getenv("KEYSTORE_PASSWORD") ?: "").trim()
-                keyAlias (System.getenv("KEY_ALIAS") ?: "").trim()
-                keyPassword (System.getenv("KEYSTORE_PASSWORD") ?: "").trim()  // PKCS12: كلمة المفتاح = كلمة الملف
+                storeFile = file(ks)
+                storePassword = (System.getenv("KEYSTORE_PASSWORD") ?: "").trim()
+                keyAlias = (System.getenv("KEY_ALIAS") ?: "").trim()
+                keyPassword = (System.getenv("KEYSTORE_PASSWORD") ?: "").trim()  // PKCS12: كلمة المفتاح = كلمة الملف
             }
         }
     }
