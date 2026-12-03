@@ -53,6 +53,30 @@ async function pgStore(url) {
     async addBackup(label, data) { const r = await q('insert into backups(label,data) values($1,$2) returning id', [label, JSON.stringify(data)]); return r.rows[0].id; },
     async listBackups() { const r = await q('select id,ts,label from backups order by id desc'); return r.rows.map(x => ({ id: x.id, ts: new Date(x.ts).toISOString(), label: x.label })); },
     async getBackup(id) { const r = await q('select data from backups where id=$1', [id]); return r.rows[0] ? r.rows[0].data : null; },
+    /* نقل لمرة واحدة من قاعدة قديمة (MIGRATE_FROM_URL): المنيو والمستخدمون والصور والطلبات وآخر النسخ الاحتياطية */
+    async importFrom(oldUrl) {
+      const { Pool } = require('pg');
+      const lc = /(@|\/\/)(localhost|127\.0\.0\.1)(:|\/)/.test(oldUrl) || /sslmode=disable/.test(oldUrl);
+      const op = new Pool({ connectionString: oldUrl, ssl: lc ? false : { rejectUnauthorized: false }, max: 2, connectionTimeoutMillis: 20000 });
+      op.on('error', e => console.error('old pg:', e.message));
+      const has = async t => (await op.query('select to_regclass($1) as r', [t])).rows[0].r;
+      const n = { kv: 0, files: 0, orders: 0, backups: 0 };
+      try {
+        if (await has('kv')) for (const r of (await op.query('select id,data from kv')).rows) { await q('insert into kv(id,data) values($1,$2) on conflict (id) do update set data=excluded.data', [r.id, JSON.stringify(r.data)]); n.kv++; }
+        if (await has('files')) for (const r of (await op.query('select name from files')).rows) {
+          const f = (await op.query('select name,mime,data from files where name=$1', [r.name])).rows[0];
+          await q('insert into files(name,mime,data) values($1,$2,$3) on conflict (name) do update set mime=excluded.mime, data=excluded.data', [f.name, f.mime, f.data]); n.files++;
+        }
+        if (await has('orders')) for (const r of (await op.query('select id,data from orders')).rows) {
+          const o = r.data || {}; await q('insert into orders(id,ts,branch,data) values($1,$2,$3,$4) on conflict (id) do nothing', [r.id, o.ts || new Date().toISOString(), o.b || null, JSON.stringify(o)]); n.orders++;
+        }
+        if (await has('backups')) for (const r of (await op.query('select id from backups order by id desc limit 5')).rows.reverse()) {
+          const b = (await op.query('select * from backups where id=$1', [r.id])).rows[0];
+          await q('insert into backups(ts,label,data) values($1,$2,$3)', [b.ts || new Date(), b.label || 'من القاعدة القديمة', JSON.stringify(b.data)]); n.backups++;
+        }
+      } finally { try { await op.end(); } catch {} }
+      return n;
+    },
     async pruneBackups(keep) { await q('delete from backups where id not in (select id from backups order by id desc limit $1)', [keep]); }
   };
 }

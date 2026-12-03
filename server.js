@@ -452,6 +452,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 (async () => {
   S = await open();
   console.log('التخزين:', S.kind === 'postgres' ? 'Postgres (دائم)' : 'ملفات محلية');
+  if (process.env.MIGRATE_FROM_URL && S.importFrom && !(await S.getKV('migrated_from_old'))) {   // نقل لمرة واحدة من القاعدة القديمة
+    try { const n = await S.importFrom(process.env.MIGRATE_FROM_URL); await S.setKV('migrated_from_old', { at: new Date().toISOString(), ...n }); console.log('✓ تم النقل من القاعدة القديمة:', JSON.stringify(n)); }
+    catch (e) { console.error('✗ فشل النقل من القاعدة القديمة:', e.message); }
+  }
   let d = await S.getKV('menu');
   if (!d || !Array.isArray(d.branches)) { d = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed.json'), 'utf8')); d._v = 1; await S.setKV('menu', d); }
   MENU = mkMenu(d);
