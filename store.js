@@ -11,9 +11,8 @@ async function pgStore(url) {
   const SC = String(process.env.DB_SCHEMA || '').trim();
   if (SC && !/^[a-z_][a-z0-9_]*$/.test(SC)) throw new Error('DB_SCHEMA غير صالح: ' + SC);
   const mk = ssl => {
-    const p = new Pool({ connectionString: url, ssl, max: 4, idleTimeoutMillis: 30000 });
+    const p = new Pool({ connectionString: url, ssl, max: 4, idleTimeoutMillis: 30000, ...(SC ? { options: '-c search_path=' + SC } : {}) });
     p.on('error', e => console.error('pg pool:', e.message));
-    if (SC) p.on('connect', c => c.query('set search_path to ' + SC));
     return p;
   };
   const SCHEMA = [
