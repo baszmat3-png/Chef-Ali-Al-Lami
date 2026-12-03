@@ -1,20 +1,20 @@
-databases:
-  - name: chef-ali-db
-    plan: free
-
+# خدمة المنيو على Render، متصلة بقاعدة البيانات الموحّدة (unified-db) داخل مخطط مستقل chef_ali
 services:
   - type: web
-    name: restaurant-menu
+    name: chef-ali-al-lami
     runtime: node
+    region: oregon            # نفس منطقة قاعدة unified-db ليعمل الاتصال الداخلي
     plan: free
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /api/v
     envVars:
-      - key: ADMIN_PASSWORD
-        sync: false        # كلمة سر المالك (تكتبها أنت في لوحة Render)
+      - key: ADMIN_PASSWORD     # كلمة سر المالك — تُولَّد تلقائياً ويمكنك تغييرها من Environment
+        generateValue: true
       - key: DATABASE_URL
         fromDatabase:
-          name: chef-ali-db
+          name: unified-db
           property: connectionString
-      - key: CONTACT_EMAIL      # بريد التواصل الظاهر في صفحة الخصوصية /privacy (مطلوب لمتجر Google Play)
-        sync: false
+      - key: DB_SCHEMA          # جداول المنيو في مخطط مستقل حتى لا تتعارض مع بقية المواقع على القاعدة الموحدة
+        value: chef_ali
+      # اختياري: CONTACT_EMAIL = بريد التواصل الظاهر في صفحة الخصوصية /privacy

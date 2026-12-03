@@ -6,12 +6,18 @@ const fs = require('fs'), path = require('path');
 async function pgStore(url) {
   const { Pool } = require('pg');
   const local = /(@|\/\/)(localhost|127\.0\.0\.1)(:|\/)/.test(url) || /sslmode=disable/.test(url);
+  /* قاعدة بيانات موحّدة تشاركها عدة مواقع؟ اضبط DB_SCHEMA (مثل chef_ali) لتُنشأ جداولنا داخل مخطط مستقل
+     فلا تتعارض مع جداول المواقع الأخرى (kv / orders / files …). بدونه تُستخدم المخطط الافتراضي كما كان. */
+  const SC = String(process.env.DB_SCHEMA || '').trim();
+  if (SC && !/^[a-z_][a-z0-9_]*$/.test(SC)) throw new Error('DB_SCHEMA غير صالح: ' + SC);
   const mk = ssl => {
     const p = new Pool({ connectionString: url, ssl, max: 4, idleTimeoutMillis: 30000 });
     p.on('error', e => console.error('pg pool:', e.message));
+    if (SC) p.on('connect', c => c.query('set search_path to ' + SC));
     return p;
   };
   const SCHEMA = [
+    ...(SC ? ['create schema if not exists ' + SC] : []),
     'create table if not exists kv (id text primary key, data jsonb not null)',
     'create table if not exists files (name text primary key, mime text not null, data bytea not null, ts timestamptz not null default now())',
     'create table if not exists orders (id text primary key, ts timestamptz not null default now(), branch text, data jsonb not null)',
